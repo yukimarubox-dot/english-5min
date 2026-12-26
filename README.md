@@ -3,7 +3,7 @@
 毎日5分で手軽に日常英会話の練習ができるWebアプリです。  
 スマホやタブレットのブラウザから、インストール不要ですぐに使えます。
 
-👉 **アプリを開く：** [https://github.io](https://github.io)
+👉 **アプリを開く：** [https://github.io/english-5min](https://github.io/english-5min)
 
 ---
 
