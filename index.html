@@ -285,7 +285,7 @@
       background: rgba(24, 24, 24, 0.05);
       padding: 4px;
       border-radius: 999px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .pill-tab {
@@ -308,10 +308,40 @@
       font-weight: 600;
     }
 
+    /* 日常会話の長さ選択サブタブ */
+    .sub-tabs {
+      display: none;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .sub-tabs.visible {
+      display: flex;
+    }
+
+    .sub-tab-btn {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border-light);
+      background: var(--card-bg);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .sub-tab-btn.active {
+      background: #8C6D53;
+      color: #fff;
+      border-color: #8C6D53;
+    }
+
     .week-strip {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       background: var(--card-bg);
       padding: 12px 10px;
       border-radius: 22px;
@@ -499,9 +529,9 @@
     }
 
     .phrase-en {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 600;
-      line-height: 1.35;
+      line-height: 1.38;
       margin-bottom: 12px;
       color: var(--text-main);
     }
@@ -514,7 +544,7 @@
     }
 
     .phrase-jp {
-      font-size: 15px;
+      font-size: 14px;
       color: var(--text-sub);
       line-height: 1.5;
     }
@@ -685,7 +715,7 @@
 
     <div class="quick-bar">
       <div class="quick-pill" onclick="switchTab('curriculum')">
-        <span>📚 カテゴリーから選ぶ</span>
+        <span>📚 カテゴリーから選ぶ（全35問）</span>
         <span>→</span>
       </div>
       <button class="circle-icon-btn" onclick="startLesson('words', 1)" title="すぐ開始">▶</button>
@@ -702,11 +732,11 @@
       <div class="card-meta-row">
         <div class="card-meta-title">
           <h2>日常英会話 ステップ練習</h2>
-          <p>単語 → 熟語 → 会話の3段階トレーニング</p>
+          <p>単語 → 熟語 → 会話（短文〜長文）</p>
         </div>
         <div class="card-meta-time">
           <strong>5 min</strong>
-          <span>全5問・音声認識</span>
+          <span>3ステップ学習</span>
         </div>
       </div>
 
@@ -738,9 +768,16 @@
     </div>
 
     <div class="pill-tabs">
-      <button class="pill-tab active" onclick="filterCategory('words', this)">① 日常単語</button>
-      <button class="pill-tab" onclick="filterCategory('idioms', this)">② 日常熟語</button>
-      <button class="pill-tab" onclick="filterCategory('conversations', this)">③ 日常会話</button>
+      <button class="pill-tab active" onclick="selectMainCategory('words', this)">① 日常単語</button>
+      <button class="pill-tab" onclick="selectMainCategory('idioms', this)">② 日常熟語</button>
+      <button class="pill-tab" onclick="selectMainCategory('conv', this)">③ 日常会話</button>
+    </div>
+
+    <!-- 日常会話を選んだ時だけ出る長さ選択バー -->
+    <div id="conv-sub-tabs" class="sub-tabs">
+      <button class="sub-tab-btn active" onclick="selectConvLength('conv_short', this)">短文 (Short)</button>
+      <button class="sub-tab-btn" onclick="selectConvLength('conv_medium', this)">中文 (Medium)</button>
+      <button class="sub-tab-btn" onclick="selectConvLength('conv_long', this)">長文 (Long)</button>
     </div>
 
     <div id="unit-list" class="unit-list"></div>
@@ -749,9 +786,9 @@
   <!-- ==================== 3. 学習・トレーニング画面 ==================== -->
   <section id="screen-practice" class="screen">
     <div class="practice-top">
-      <button class="back-btn" onclick="switchTab('home')">← 戻る</button>
+      <button class="back-btn" onclick="switchTab('curriculum')">← 一覧へ</button>
       <span id="practice-category-label" class="progress-text">① 日常単語</span>
-      <span id="progress-counter" class="progress-text">1 / 5</span>
+      <span id="progress-counter" class="progress-text">1 / 10</span>
     </div>
 
     <div class="progress-track">
@@ -767,7 +804,6 @@
     <div class="phrase-card">
       <span id="step-instruction" class="step-instruction">お手本を聞いて、英語を読み上げましょう</span>
       
-      <!-- 相手のセリフと日本語訳エリア -->
       <div id="partner-bubble" class="partner-bubble" style="display: none;">
         <div id="partner-en-text"></div>
         <div id="partner-jp-text" class="partner-jp-text"></div>
@@ -814,113 +850,26 @@
 
 </div>
 
-<script>
-  const LESSON_DATA = {
-    words: [
-      { 
-        en: "Schedule", 
-        jp: "予定・スケジュール", 
-        partner: "What are you checking on your phone?",
-        partnerJp: "スマホで何を確認しているのですか？"
-      },
-      { 
-        en: "Available", 
-        jp: "空いている・利用可能な", 
-        partner: "Is this seat taken?",
-        partnerJp: "この席は誰か使っていますか？"
-      },
-      { 
-        en: "Recommend", 
-        jp: "おすすめする", 
-        partner: "What should I order here?",
-        partnerJp: "ここでは何を注文するのがいいですか？"
-      },
-      { 
-        en: "Definitely", 
-        jp: "間違いなく・ぜひ", 
-        partner: "Are you coming to the party tonight?",
-        partnerJp: "今夜のパーティーには来ますか？"
-      },
-      { 
-        en: "Appreciate", 
-        jp: "感謝する", 
-        partner: "Here is the document you asked for.",
-        partnerJp: "頼まれていた書類をどうぞ。"
-      }
-    ],
-    idioms: [
-      { 
-        en: "Take your time", 
-        jp: "ゆっくりどうぞ・急がなくていいよ", 
-        partner: "Sorry to keep you waiting!",
-        partnerJp: "お待たせしてすみません！"
-      },
-      { 
-        en: "Sounds good", 
-        jp: "いいね・賛成です", 
-        partner: "Shall we grab some coffee at 3?",
-        partnerJp: "3時にコーヒーでも飲みに行きませんか？"
-      },
-      { 
-        en: "I'm on my way", 
-        jp: "今向かっているところです", 
-        partner: "Hey, where are you right now?",
-        partnerJp: "ねえ、今どこにいますか？"
-      },
-      { 
-        en: "Make sense", 
-        jp: "納得がいく・理にかなっている", 
-        partner: "Do you understand how this works?",
-        partnerJp: "これがどう動くか理解できましたか？"
-      },
-      { 
-        en: "Call it a day", 
-        jp: "今日はここまでにする・切り上げる", 
-        partner: "We've finished all the tasks!",
-        partnerJp: "すべての作業が終わりましたね！"
-      }
-    ],
-    conversations: [
-      { 
-        en: "Could I have a hot coffee to go?", 
-        jp: "ホットコーヒーをテイクアウトでいただけますか？", 
-        partner: "Hi there! What can I get started for you today?",
-        partnerJp: "いらっしゃいませ！本日は何をご注文されますか？"
-      },
-      { 
-        en: "I'm just looking around, thank you.", 
-        jp: "見ているだけです、ありがとうございます。", 
-        partner: "Welcome in! Let me know if you need any help.",
-        partnerJp: "いらっしゃいませ！何かお手伝いが必要でしたらお声がけください。"
-      },
-      { 
-        en: "How long does it take to get to the station?", 
-        jp: "駅までどのくらい時間がかかりますか？", 
-        partner: "Excuse me, can I help you find something?",
-        partnerJp: "すみません、何かお探しでしょうか？"
-      },
-      { 
-        en: "I'd like to check in, my name is Tanaka.", 
-        jp: "チェックインをお願いします、田中と申します。", 
-        partner: "Good afternoon! Welcome to our hotel.",
-        partnerJp: "こんにちは！当ホテルへようこそ。"
-      },
-      { 
-        en: "Could you speak a little more slowly, please?", 
-        jp: "もう少しゆっくり話していただけますか？", 
-        partner: "If you take the express train, you'll transfer at the next stop.",
-        partnerJp: "急行電車に乗ったら、次の駅で乗り換えになりますよ。"
-      }
-    ]
-  };
+<!-- 外部問題データファイルの読み込み -->
+<script src="lessons.js"></script>
 
+<script>
   let currentCategory = 'words';
+  let currentConvKey = 'conv_short';
   let currentStep = 1;
   let currentIndex = 0;
   let isHintRevealed = false;
   let recognition = null;
   let isRecording = false;
   let speechRate = 0.8;
+
+  const CATEGORY_META = {
+    words: { label: "① 日常単語", desc: "まずは基本の1単語から発音と意味を定着" },
+    idioms: { label: "② 日常熟語", desc: "会話でよく使われる短い決まり文句" },
+    conv_short: { label: "③ 日常会話（短文）", desc: "ひとことで返せるシンプルな日常フレーズ" },
+    conv_medium: { label: "③ 日常会話（中文）", desc: "カフェ・ホテル・道案内などの実用表現" },
+    conv_long: { label: "③ 日常会話（長文）", desc: "理由や丁寧なお願いを添える自然な会話文" }
+  };
 
   function setSpeechRate(rate, btnEl) {
     speechRate = rate;
@@ -947,39 +896,51 @@
     }
   }
 
-  function filterCategory(cat, btnEl) {
+  function selectMainCategory(type, btnEl) {
     document.querySelectorAll('.pill-tab').forEach(b => b.classList.remove('active'));
     btnEl.classList.add('active');
-    renderUnitList(cat);
+
+    const subTabs = document.getElementById('conv-sub-tabs');
+    if (type === 'conv') {
+      subTabs.classList.add('visible');
+      renderUnitList(currentConvKey);
+    } else {
+      subTabs.classList.remove('visible');
+      renderUnitList(type);
+    }
   }
 
-  function renderUnitList(cat) {
+  function selectConvLength(convKey, btnEl) {
+    currentConvKey = convKey;
+    document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    renderUnitList(convKey);
+  }
+
+  function renderUnitList(catKey) {
     const listEl = document.getElementById('unit-list');
-    const titles = {
-      words: { name: "① 日常単語", desc: "まずは基本の1単語から発音と意味を定着" },
-      idioms: { name: "② 日常熟語", desc: "会話でよく使われる短い決まり文句" },
-      conversations: { name: "③ 日常会話（短文〜長文）", desc: "実際のシーンを想定した実践フレーズ" }
-    };
+    const items = LESSON_DATA[catKey] || [];
+    const meta = CATEGORY_META[catKey];
 
     listEl.innerHTML = `
-      <div class="unit-card" onclick="startLesson('${cat}', 1)">
+      <div class="unit-card" onclick="startLesson('${catKey}', 1)">
         <div class="unit-info">
           <h4>Step 1：音読・シャドーイング</h4>
-          <p>${titles[cat].name}（全5問）</p>
+          <p>${meta.label}（全${items.length}問）</p>
         </div>
         <span class="unit-badge">Start</span>
       </div>
-      <div class="unit-card" onclick="startLesson('${cat}', 2)">
+      <div class="unit-card" onclick="startLesson('${catKey}', 2)">
         <div class="unit-info">
           <h4>Step 2：日本語から英語で回答</h4>
-          <p>英語を隠した状態で瞬時に発話</p>
+          <p>英語を隠した状態で瞬時に発話（全${items.length}問）</p>
         </div>
         <span class="unit-badge">Start</span>
       </div>
-      <div class="unit-card" onclick="startLesson('${cat}', 3)">
+      <div class="unit-card" onclick="startLesson('${catKey}', 3)">
         <div class="unit-info">
           <h4>Step 3：ミニ会話ロールプレイ</h4>
-          <p>相手の質問に対して英語で返答</p>
+          <p>相手の質問に対して英語で返答（全${items.length}問）</p>
         </div>
         <span class="unit-badge">Start</span>
       </div>
@@ -987,6 +948,10 @@
   }
 
   function startLesson(category, step) {
+    if (typeof LESSON_DATA === 'undefined' || !LESSON_DATA[category]) {
+      alert("問題データ(lessons.js)が読み込めませんでした。同じフォルダにlessons.jsがあるか確認してください。");
+      return;
+    }
     currentCategory = category;
     currentStep = step;
     currentIndex = 0;
@@ -1012,8 +977,7 @@
     const item = items[currentIndex];
     isHintRevealed = false;
 
-    const catLabels = { words: "① 日常単語", idioms: "② 日常熟語", conversations: "③ 日常会話" };
-    document.getElementById('practice-category-label').textContent = catLabels[currentCategory];
+    document.getElementById('practice-category-label').textContent = CATEGORY_META[currentCategory].label;
     document.getElementById('progress-counter').textContent = `${currentIndex + 1} / ${items.length}`;
     document.getElementById('progress-fill').style.width = `${((currentIndex + 1) / items.length) * 100}%`;
 
@@ -1080,8 +1044,8 @@
         updateStepUI();
         renderQuestion();
       } else {
-        alert("✨ 素晴らしい！今日の5分レッスンをすべて完了しました！");
-        switchTab('home');
+        alert("✨ 素晴らしい！このカテゴリーの3ステップをすべて完了しました！");
+        switchTab('curriculum');
       }
     }
   }
